@@ -72,32 +72,32 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 ### 文件上傳
 ```
-POST /api/v1/artifacts/upload
+POST /artifact-service/v1/artifacts/upload
 ```
 
 ### 文件下載
 ```
-GET /api/v1/artifacts/{artifact_id}/download
+GET /artifact-service/v1/artifacts/{artifact_id}/download
 ```
 
 ### 獲取文件信息
 ```
-GET /api/v1/artifacts/{artifact_id}
+GET /artifact-service/v1/artifacts/{artifact_id}
 ```
 
 ### 列出所有文件
 ```
-GET /api/v1/artifacts?page=1&page_size=20
+GET /artifact-service/v1/artifacts?page=1&page_size=20
 ```
 
 ### 獲取預簽名URL
 ```
-GET /api/v1/artifacts/{artifact_id}/url?expires_in=3600
+GET /artifact-service/v1/artifacts/{artifact_id}/url?expires_in=3600
 ```
 
 ### 刪除文件
 ```
-DELETE /api/v1/artifacts/{artifact_id}
+DELETE /artifact-service/v1/artifacts/{artifact_id}
 ```
 
 ## 存儲適配器
@@ -127,7 +127,7 @@ S3_REGION=us-east-1
 ### 上傳文件
 
 ```bash
-curl -X POST "http://localhost:8000/api/v1/artifacts/upload" \
+curl -X POST "http://localhost:8000/artifact-service/v1/artifacts/upload123" \
   -H "Content-Type: multipart/form-data" \
   -F "file=@example.txt" \
   -F "name=my-document" \
@@ -137,14 +137,14 @@ curl -X POST "http://localhost:8000/api/v1/artifacts/upload" \
 ### 下載文件
 
 ```bash
-curl -X GET "http://localhost:8000/api/v1/artifacts/1/download" \
+curl -X GET "http://localhost:8000/artifact-service/v1/artifacts/1/download123" \
   -o downloaded_file.txt
 ```
 
 ### 獲取預簽名URL
 
 ```bash
-curl -X GET "http://localhost:8000/api/v1/artifacts/1/url?expires_in=3600"
+curl -X GET "http://localhost:8000/artifact-service/v1/artifacts/1/url?expires_in=3600"
 ```
 
 ## 項目結構

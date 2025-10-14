@@ -193,7 +193,9 @@ class ArtifactService:
             artifact = await self.repository.get_artifact_by_id(artifact_id)
             if not artifact:
                 raise FileNotFoundError(f"Artifact not found: {artifact_id}")
-            
+            if not artifact.is_public:
+                # 權限不足
+                raise PermissionError("Artifact is not public")
             return await self.storage_adapter.get_file_url(artifact.storage_path, expires_in)
             
         except Exception as e:

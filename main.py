@@ -17,13 +17,23 @@ from exceptions import ArtifactNotFoundError, StorageError, ValidationError
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan event handler for startup and shutdown"""
+    await init_db()
+    logger.info("Database initialized")
+    yield
+
 # Create FastAPI app
 app = FastAPI(
     title=settings.api_title,
     version=settings.api_version,
     description=settings.api_description,
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 # Add middleware
@@ -36,13 +46,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-async def startup_event():
-    """Initialize database on startup"""
-    await init_db()
-    logger.info("Database initialized")
 
 
 @app.get("/", tags=["Health"])
@@ -61,7 +64,7 @@ async def health_check():
     return {"status": "healthy", "service": "artifact-service"}
 
 
-@app.post("/api/v1/artifacts/upload", response_model=UploadResponse, tags=["Artifacts"])
+@app.post("/artifact-service/v1/artifacts/upload", response_model=UploadResponse, tags=["Artifacts"])
 async def upload_artifact(
     file: UploadFile = File(...),
     name: str = Form(...),
@@ -105,7 +108,7 @@ async def upload_artifact(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/v1/artifacts/{artifact_id}/download", tags=["Artifacts"])
+@app.get("/artifact-service/v1/artifacts/{artifact_id}/download", tags=["Artifacts"])
 async def download_artifact(
     artifact_id: int,
     db: AsyncSession = Depends(get_db)
@@ -119,10 +122,16 @@ async def download_artifact(
         service = ArtifactService(db)
         file_content, filename, content_type = await service.download_artifact(artifact_id)
         
+        # Handle filename encoding for non-ASCII characters
+        import urllib.parse
+        encoded_filename = urllib.parse.quote(filename.encode('utf-8'))
+        
         return StreamingResponse(
             io.BytesIO(file_content),
             media_type=content_type,
-            headers={"Content-Disposition": f"attachment; filename={filename}"}
+            headers={
+                "Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"
+            }
         )
         
     except FileNotFoundError:
@@ -132,7 +141,7 @@ async def download_artifact(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/v1/artifacts/{artifact_id}", response_model=ArtifactResponse, tags=["Artifacts"])
+@app.get("/artifact-service/v1/artifacts/{artifact_id}", response_model=ArtifactResponse, tags=["Artifacts"])
 async def get_artifact_info(
     artifact_id: int,
     db: AsyncSession = Depends(get_db)
@@ -154,7 +163,7 @@ async def get_artifact_info(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/v1/artifacts", response_model=ArtifactListResponse, tags=["Artifacts"])
+@app.get("/artifact-service/v1/artifacts", response_model=ArtifactListResponse, tags=["Artifacts"])
 async def list_artifacts(
     page: int = Query(1, ge=1, description="Page number"),
     page_size: int = Query(20, ge=1, le=100, description="Number of items per page"),
@@ -176,7 +185,7 @@ async def list_artifacts(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/v1/artifacts/{artifact_id}/url", tags=["Artifacts"])
+@app.get("/artifact-service/v1/artifacts/{artifact_id}/url", tags=["Artifacts"])
 async def get_artifact_url(
     artifact_id: int,
     expires_in: Optional[int] = Query(3600, ge=60, le=86400, description="URL expiration time in seconds"),
@@ -197,7 +206,8 @@ async def get_artifact_url(
             "url": url,
             "expires_in": expires_in
         }
-        
+    except PermissionError:
+        raise HTTPException(status_code=403, detail="Artifact is not public")
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Artifact not found")
     except Exception as e:
@@ -205,7 +215,7 @@ async def get_artifact_url(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.delete("/api/v1/artifacts/{artifact_id}", tags=["Artifacts"])
+@app.delete("/artifact-service/v1/artifacts/{artifact_id}", tags=["Artifacts"])
 async def delete_artifact(
     artifact_id: int,
     db: AsyncSession = Depends(get_db)
@@ -231,7 +241,7 @@ async def delete_artifact(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.get("/api/v1/files/{file_path:path}", tags=["Files"])
+@app.get("/artifact-service/v1/files/{file_path:path}", tags=["Files"])
 async def serve_file(
     file_path: str,
     db: AsyncSession = Depends(get_db)
