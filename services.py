@@ -201,3 +201,6 @@ class ArtifactService:
         except Exception as e:
             logger.error(f"Failed to get artifact URL {artifact_id}: {e}")
             raise
+
+    async def get_storage_usage(self):
+        return await self.storage_adapter.get_usage_info()

@@ -12,6 +12,7 @@
 - 📚 自動生成的Swagger API文檔
 - 🔒 支持公開/私有文件訪問
 - 📊 文件校驗和元數據管理
+- 📈 支持存儲配額、剩餘空間、使用率、檔案數量監控
 
 ## 快速開始
 
@@ -100,6 +101,11 @@ GET /artifact-service/v1/artifacts/{artifact_id}/url?expires_in=3600
 DELETE /artifact-service/v1/artifacts/{artifact_id}
 ```
 
+### 監控存儲使用情況
+```
+GET /artifact-service/v1/storage/usage
+```
+
 ## 存儲適配器
 
 ### NFS存儲
@@ -146,6 +152,37 @@ curl -X GET "http://localhost:8000/artifact-service/v1/artifacts/1/download123" 
 ```bash
 curl -X GET "http://localhost:8000/artifact-service/v1/artifacts/1/url?expires_in=3600"
 ```
+
+### 查詢存儲使用情況
+
+```bash
+curl -X GET "http://localhost:8000/artifact-service/v1/storage/usage"
+```
+回傳範例（NFS）：
+
+```json
+{
+  "total_bytes": 1000000000,
+  "used_bytes": 123456789,
+  "free_bytes": 876543211,
+  "usage_percent": 12.35,
+  "file_count": 42
+}
+```
+
+回傳範例（S3）：
+
+```json
+{
+  "total_bytes": 123456789,
+  "used_bytes": 123456789,
+  "free_bytes": null,
+  "usage_percent": null,
+  "file_count": 42
+}
+```
+
+
 
 ## 項目結構
 

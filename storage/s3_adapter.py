@@ -159,3 +159,59 @@ class S3StorageAdapter(StorageAdapter):
                 raise FileNotFoundError(f"File not found: {storage_path}")
             logger.error(f"Failed to get file size from S3: {e}")
             raise
+
+    # async def get_usage_info(self):
+    #     """Get S3 bucket usage info: total file count and total size (bytes)"""
+    #     try:
+    #         paginator = self.s3_client.get_paginator('list_objects_v2')
+    #         total_size = 0
+    #         file_count = 0
+
+    #         for page in paginator.paginate(Bucket=self.bucket_name):
+    #             contents = page.get('Contents', [])
+    #             file_count += len(contents)
+    #             total_size += sum(obj['Size'] for obj in contents)
+
+    #         # S3 沒有配額限制，free_bytes 設為 None
+    #         usage_percent = None
+
+    #         return {
+    #             "total_bytes": total_size,
+    #             "used_bytes": total_size,
+    #             "free_bytes": None,
+    #             "usage_percent": usage_percent,
+    #             "file_count": file_count
+    #         }
+    #     except Exception as e:
+    #         logger.error(f"Failed to get S3 usage info: {e}")
+    #         raise
+    
+    async def get_usage_info(self):
+        """Get S3 bucket usage info: total file count and total size (bytes)"""
+        try:
+            s3 = boto3.client(
+                's3',
+                endpoint_url=self.endpoint_url,
+                aws_access_key_id=self.access_key_id,
+                aws_secret_access_key=self.secret_access_key,
+                region_name=self.region
+            )
+            paginator = s3.get_paginator('list_objects_v2')
+            total_size = 0
+            file_count = 0
+
+            for page in paginator.paginate(Bucket=self.bucket_name):
+                contents = page.get('Contents', [])
+                file_count += len(contents)
+                total_size += sum(obj['Size'] for obj in contents)
+
+            return {
+                "total_bytes": total_size,
+                "used_bytes": total_size,
+                "free_bytes": None,
+                "usage_percent": None,
+                "file_count": file_count
+            }
+        except Exception as e:
+            logger.error(f"Failed to get S3 usage info: {e}")
+            raise

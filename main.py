@@ -276,6 +276,23 @@ async def serve_file(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.get("/artifact-service/v1/storage/usage", tags=["Storage"])
+async def get_storage_usage(
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get storage usage info (quota, usage, free space, file count)
+    """
+    try:
+        service = ArtifactService(db)
+        usage = await service.get_storage_usage()
+        return usage
+    except NotImplementedError:
+        raise HTTPException(status_code=501, detail="Storage usage info not supported for this storage type")
+    except Exception as e:
+        logger.error(f"Get storage usage failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(

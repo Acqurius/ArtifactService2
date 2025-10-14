@@ -67,3 +67,23 @@ class NFSStorageAdapter(StorageAdapter):
             raise FileNotFoundError(f"File not found: {storage_path}")
         
         return full_path.stat().st_size
+
+    async def get_usage_info(self):
+        """Get storage usage info (NFS only)"""
+        if hasattr(self, "base_path"):
+            stat = os.statvfs(self.base_path)
+            total = stat.f_frsize * stat.f_blocks
+            free = stat.f_frsize * stat.f_bavail
+            used = total - free
+            usage_percent = round(used / total * 100, 2) if total > 0 else 0
+            # 檔案數量
+            file_count = sum(len(files) for _, _, files in os.walk(self.base_path))
+            return {
+                "total_bytes": total,
+                "used_bytes": used,
+                "free_bytes": free,
+                "usage_percent": usage_percent,
+                "file_count": file_count
+            }
+        else:
+            raise NotImplementedError("Usage info not supported for this storage type")
