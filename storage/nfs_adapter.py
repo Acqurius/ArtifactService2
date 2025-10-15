@@ -57,7 +57,7 @@ class NFSStorageAdapter(StorageAdapter):
     async def get_file_url(self, storage_path: str, expires_in: Optional[int] = None) -> str:
         """Get file URL (for NFS, this would be a local file path or HTTP endpoint)"""
         # For NFS, we return a relative path that can be served by the API
-        return f"/api/v1/files/{storage_path}"
+        return f"/artifact-service/v1/files/{storage_path}"
     
     async def get_file_size(self, storage_path: str) -> int:
         """Get file size"""
