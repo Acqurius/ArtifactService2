@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     
     # API Configuration
     api_host: str = "0.0.0.0"
-    api_port: int = 8000
+    api_port: int = 8100
     api_title: str = "Artifact Service"
     api_version: str = "1.0.0"
     api_description: str = "A RESTful API service for artifact management"

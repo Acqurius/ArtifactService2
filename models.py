@@ -4,6 +4,7 @@ from sqlalchemy.sql import func
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel
+import uuid
 
 Base = declarative_base()
 
@@ -11,7 +12,7 @@ Base = declarative_base()
 class Artifact(Base):
     __tablename__ = "artifacts"
     
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     name = Column(String(255), nullable=False, index=True)
     original_filename = Column(String(255), nullable=False)
     file_path = Column(String(500), nullable=False)
@@ -36,7 +37,7 @@ class ArtifactCreate(BaseModel):
 
 
 class ArtifactResponse(BaseModel):
-    id: int
+    id: str
     name: str
     original_filename: str
     file_size: int
@@ -60,6 +61,6 @@ class ArtifactListResponse(BaseModel):
 
 
 class UploadResponse(BaseModel):
-    artifact_id: int
+    artifact_id: str
     message: str
     download_url: Optional[str] = None

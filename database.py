@@ -49,7 +49,7 @@ class ArtifactRepository:
         await self.db.refresh(artifact)
         return artifact
     
-    async def get_artifact_by_id(self, artifact_id: int) -> "Artifact":
+    async def get_artifact_by_id(self, artifact_id: str) -> "Artifact":
         """Get artifact by ID"""
         from models import Artifact
         from sqlalchemy import select
@@ -85,7 +85,7 @@ class ArtifactRepository:
         
         return artifacts, total
     
-    async def delete_artifact(self, artifact_id: int) -> bool:
+    async def delete_artifact(self, artifact_id: str) -> bool:
         """Delete artifact by ID"""
         from models import Artifact
         from sqlalchemy import delete
@@ -95,7 +95,7 @@ class ArtifactRepository:
         await self.db.commit()
         return result.rowcount > 0
     
-    async def update_artifact(self, artifact_id: int, update_data: dict) -> "Artifact":
+    async def update_artifact(self, artifact_id: str, update_data: dict) -> "Artifact":
         """Update artifact"""
         from models import Artifact
         from sqlalchemy import update

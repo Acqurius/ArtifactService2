@@ -110,7 +110,7 @@ async def upload_artifact(
 
 @app.get("/artifact-service/v1/artifacts/{artifact_id}/download", tags=["Artifacts"])
 async def download_artifact(
-    artifact_id: int,
+    artifact_id: str,
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -143,7 +143,7 @@ async def download_artifact(
 
 @app.get("/artifact-service/v1/artifacts/{artifact_id}", response_model=ArtifactResponse, tags=["Artifacts"])
 async def get_artifact_info(
-    artifact_id: int,
+    artifact_id: str,
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -187,7 +187,7 @@ async def list_artifacts(
 
 @app.get("/artifact-service/v1/artifacts/{artifact_id}/url", tags=["Artifacts"])
 async def get_artifact_url(
-    artifact_id: int,
+    artifact_id: str,
     expires_in: Optional[int] = Query(3600, ge=60, le=86400, description="URL expiration time in seconds"),
     db: AsyncSession = Depends(get_db)
 ):
@@ -217,7 +217,7 @@ async def get_artifact_url(
 
 @app.delete("/artifact-service/v1/artifacts/{artifact_id}", tags=["Artifacts"])
 async def delete_artifact(
-    artifact_id: int,
+    artifact_id: str,
     db: AsyncSession = Depends(get_db)
 ):
     """

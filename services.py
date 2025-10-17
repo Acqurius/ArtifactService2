@@ -88,7 +88,7 @@ class ArtifactService:
             logger.error(f"Failed to upload artifact: {e}")
             raise
     
-    async def download_artifact(self, artifact_id: int) -> tuple[bytes, str, str]:
+    async def download_artifact(self, artifact_id: str) -> tuple[bytes, str, str]:
         """Download artifact file content"""
         try:
             # Get artifact record
@@ -105,7 +105,7 @@ class ArtifactService:
             logger.error(f"Failed to download artifact {artifact_id}: {e}")
             raise
     
-    async def get_artifact_info(self, artifact_id: int) -> ArtifactResponse:
+    async def get_artifact_info(self, artifact_id: str) -> ArtifactResponse:
         """Get artifact information"""
         try:
             artifact = await self.repository.get_artifact_by_id(artifact_id)
@@ -166,7 +166,7 @@ class ArtifactService:
             logger.error(f"Failed to list artifacts: {e}")
             raise
     
-    async def delete_artifact(self, artifact_id: int) -> bool:
+    async def delete_artifact(self, artifact_id: str) -> bool:
         """Delete artifact and its file"""
         try:
             # Get artifact record
@@ -187,7 +187,7 @@ class ArtifactService:
             logger.error(f"Failed to delete artifact {artifact_id}: {e}")
             raise
     
-    async def get_artifact_url(self, artifact_id: int, expires_in: Optional[int] = None) -> str:
+    async def get_artifact_url(self, artifact_id: str, expires_in: Optional[int] = None) -> str:
         """Get presigned URL for artifact"""
         try:
             artifact = await self.repository.get_artifact_by_id(artifact_id)
